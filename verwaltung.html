@@ -13,7 +13,7 @@
 @font-face{font-family:Inter;src:url(Inter-Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(Inter-SemiBold.woff) format("woff");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Inter Display";src:url(InterDisplay-Bold.woff) format("woff");font-weight:500 700;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#0c2230);--card:light-dark(#fff,#123247);--ink:light-dark(#14262f,#eef3f5);--mute:light-dark(#5b6b72,#a9bcc5);--sea:#0e5a7a;--ochre:#e9b44c;--coral:#e8543a;--line:light-dark(#e6ddcf,#21465c);--ok:#2f7a55;--soft:light-dark(#f1ebe0,#183d54)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#0c2230);--card:light-dark(#fff,#123247);--ink:light-dark(#14262f,#eef3f5);--mute:light-dark(#5b6b72,#a9bcc5);--sea:#0e5a7a;--ochre:#e9b44c;--coral:#e8543a;--line:light-dark(#e6ddcf,#21465c);--ok:#2f7a55;--soft:light-dark(#f1ebe0,#183d54);--own:light-dark(#111,#2b3034);--ownline:light-dark(#111,#cfd8dc)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Display",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
@@ -32,11 +32,25 @@ header a{color:#fff;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 .tabs button[aria-pressed=true]{background:var(--sea);color:#fff}
+.views{display:flex;gap:6px;margin-top:16px}
+.views button{flex:1}.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mcal .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.mcal .head h2{margin:0;font-size:22px}
+.mcal .head button{width:44px;padding:0;font-size:20px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mg .wd{font-size:12px;color:var(--mute);text-align:center}
+.mg .c{min-height:64px;border-radius:8px;background:var(--soft);padding:3px;font-size:12px;display:flex;flex-direction:column;gap:2px}
+.mg .c.past{opacity:.45}.mg .c.today{outline:2px solid var(--sea);outline-offset:-2px}
+.mg .c b{font-size:12px;font-weight:600;padding-left:2px}
+.mg .e{border:0;min-height:18px;border-radius:4px;padding:0 3px;font-size:11px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+.req.hl{outline:3px solid var(--ochre)}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.edit .act{grid-column:1/-1;margin-top:0}
 .req h3{font-size:20px;margin:0}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
 .meta{color:var(--mute);font-size:15px;margin:4px 0 0}
 .chip{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap}
-.offen{background:var(--ochre);color:#14262f}.bestätigt{background:var(--ok);color:#fff}.abgelehnt{background:var(--line);color:var(--ink)}.eigentümer{background:var(--sea);color:#fff}
+.offen{background:var(--ochre);color:#14262f}.bestätigt{background:var(--ok);color:#fff}.abgelehnt{background:var(--line);color:var(--ink)}.eigentümer{background:var(--own);color:#fff;border:1px solid var(--ownline)}
 .g{font-size:13px;color:var(--mute);margin-left:6px}
 .note{background:var(--soft);border-radius:10px;padding:8px 12px;margin:10px 0 0;white-space:pre-wrap}
 .hist{font-size:13px;color:var(--mute);white-space:pre-wrap;margin:8px 0 0}
@@ -72,6 +86,16 @@ header a{color:#fff;font-size:15px}
   </section>
 
   <div id="app" hidden>
+    <div class="views" role="group" aria-label="Ansicht">
+      <button data-v="liste" aria-pressed="true">Liste</button>
+      <button data-v="kalender" aria-pressed="false">Kalender</button>
+    </div>
+    <section class="card mcal" id="mcal" hidden>
+      <div class="head"><button id="mprev" aria-label="Vorheriger Monat">‹</button><h2 id="mtitle"></h2><button id="mnext" aria-label="Nächster Monat">›</button></div>
+      <div class="mg" id="mgrid"></div>
+      <p class="small" style="margin:8px 0 0">Tippe auf einen Eintrag, um ihn in der Liste zu öffnen.</p>
+    </section>
+    <div id="listview">
     <div class="tabs" role="group" aria-label="Filter">
       <button data-f="offen" aria-pressed="true">Offen</button>
       <button data-f="kommend" aria-pressed="false">Kommende</button>
@@ -80,6 +104,7 @@ header a{color:#fff;font-size:15px}
     </div>
     <p class="msg" id="gmsg" role="status"></p>
     <div id="list"></div>
+    </div>
 
     <section class="card">
       <h2>Eigene Nutzung eintragen</h2>
@@ -110,7 +135,25 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=s=>/^\d{4}-\d\d-\d\d$/.test(s)?parse(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):s;
 const nights=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const today=key(new Date());
-let sess='',items=[],filter='offen';
+let sess='',items=[],filter='offen',viewMode='liste';
+const mview=new Date();mview.setDate(1);
+const ECOL={offen:'background:var(--ochre);color:#14262f','bestätigt':'background:var(--ok);color:#fff','eigentümer':'background:var(--own);color:#fff'};
+function renderMcal(){
+  if(viewMode!=='kalender')return;
+  const y=mview.getFullYear(),m=mview.getMonth();
+  $('#mtitle').textContent=mview.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let j=0;j<first;j++)h+='<div></div>';
+  const act=items.filter(x=>x.status!=='abgelehnt');
+  for(let d=1;d<=len;d++){
+    const k=key(new Date(y,m,d));
+    const es=act.filter(x=>k>=x.from&&k<x.to).sort((a,b)=>a.from<b.from?-1:1);
+    h+=`<div class="c${k<today?' past':''}${k===today?' today':''}"><b>${d}</b>${es.map(x=>`<button class="e" style="${ECOL[x.status]||''}" data-goto="${esc(x.id)}" title="${esc(x.name)}">${esc((x.name||'–').split(' ')[0])}</button>`).join('')}</div>`;
+  }
+  $('#mgrid').innerHTML=h;
+}
+
 try{sess=localStorage.getItem('levanto-sitzung')||''}catch(e){}
 const store=v=>{sess=v;try{v?localStorage.setItem('levanto-sitzung',v):localStorage.removeItem('levanto-sitzung')}catch(e){}};
 
@@ -139,6 +182,7 @@ function visible(){
   return l.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
 }
 function render(){
+  renderMcal();
   const n=items.filter(x=>x.status==='offen').length;
   $('[data-f=offen]').textContent=`Offen${n?' ('+n+')':''}`;
   const l=visible();
@@ -150,7 +194,8 @@ function card(x){
   return `<article class="card req" data-id="${esc(x.id)}">
     <div class="top"><div><h3>${esc(x.name||'–')}<span class="g">${esc(x.gruppe&&x.gruppe!=='eigentümer'?x.gruppe:'')}</span></h3>
       <p class="meta">${esc(fmt(x.from))} – ${esc(fmt(x.to))} · ${nights(x.from,x.to)} Nächte${own?'':' · '+esc(x.personen)+' Pers.'}${x.betrag?' · '+esc(x.betrag)+' €':''}</p>
-      ${x.kontakt?`<p class="meta">${esc(x.kontakt)}</p>`:''}</div>
+      ${x.kontakt?`<p class="meta">${esc(x.kontakt)}</p>`:''}
+      ${!own&&(x.sprache&&x.sprache!=='de'||x.erinnert)?`<p class="meta">${x.sprache&&x.sprache!=='de'?'Sprache: '+esc(x.sprache.toUpperCase()):''}${x.erinnert?(x.sprache&&x.sprache!=='de'?' · ':'')+'Gästeinfos gesendet '+esc(x.erinnert):''}</p>`:''}</div>
       <span class="chip ${esc(x.status)}">${esc(x.status)}</span></div>
     ${x.nachricht?`<p class="note">${esc(x.nachricht)}</p>`:''}
     ${x.antwort?`<p class="hist">${esc(x.antwort)}</p>`:''}
@@ -162,6 +207,7 @@ function card(x){
       ${!own&&x.status!=='abgelehnt'?'<button class="no" data-s="abgelehnt">Ablehnen</button>':''}
       ${!own?'<button data-s="same">Nur Nachricht</button>':''}
       ${!own&&x.status!=='offen'?'<button data-s="offen">Wieder offen</button>':''}
+      <button data-edit>Daten ändern</button>
       <button data-del>Löschen</button>
     </div>
     <p class="msg" role="status"></p>
@@ -172,6 +218,22 @@ $('#list').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const c=b.closest('.req'),id=c.dataset.id,x=items.find(i=>i.id===id),m=c.querySelector('.msg');
   const say=(t,k)=>{m.textContent=t;m.className='msg '+(k||'')};
+  if(b.hasAttribute('data-edit')){
+    if(c.querySelector('.edit'))return;
+    const f=document.createElement('div');f.className='edit';
+    f.innerHTML=`<div><label>Anreise</label><input type="date" class="ef" value="${esc(x.from)}"></div><div><label>Abreise</label><input type="date" class="et" value="${esc(x.to)}"></div><div class="act"><button class="yes" data-save>Speichern</button><button data-cancel>Abbrechen</button></div>`;
+    c.querySelector('.act').after(f);return;
+  }
+  if(b.hasAttribute('data-cancel')){c.querySelector('.edit').remove();return}
+  if(b.hasAttribute('data-save')){
+    const from=c.querySelector('.ef').value,to=c.querySelector('.et').value;
+    if(!from||!to||to<=from)return say('Bitte gültigen Zeitraum wählen.','err');
+    b.disabled=true;say('Speichere …');
+    const j=await call({action:'daten',id,from,to,trotzdem:b.dataset.force==='1'}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+    b.disabled=false;
+    if(!j.ok){say(j.error||'Fehler','err');if(j.konflikt){b.dataset.force='1';b.textContent='Trotzdem speichern'}return}
+    say('Daten geändert.','okm');setTimeout(load,700);return;
+  }
   if(b.hasAttribute('data-del')){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}
     b.disabled=true;const j=await call({action:'loeschen',id}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
@@ -199,6 +261,18 @@ document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>
   filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(k=>k.setAttribute('aria-pressed',k===b));render();
 }));
 $('#reload').addEventListener('click',load);
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{
+  viewMode=b.dataset.v;document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',k===b));
+  $('#mcal').hidden=viewMode!=='kalender';renderMcal();
+}));
+$('#mprev').addEventListener('click',()=>{mview.setMonth(mview.getMonth()-1);renderMcal()});
+$('#mnext').addEventListener('click',()=>{mview.setMonth(mview.getMonth()+1);renderMcal()});
+$('#mgrid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-goto]');if(!b)return;
+  filter='alle';document.querySelectorAll('[data-f]').forEach(k=>k.setAttribute('aria-pressed',k.dataset.f==='alle'));render();
+  const el=document.querySelector(`.req[data-id="${CSS.escape(b.dataset.goto)}"]`);
+  if(el){el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.classList.remove('hl'),2500)}
+});
 const lsay=(t,k)=>{$('#lmsg').textContent=t;$('#lmsg').className='msg '+(k||'')};
 let lastMail='';
 try{lastMail=localStorage.getItem('levanto-mail')||''}catch(e){}
