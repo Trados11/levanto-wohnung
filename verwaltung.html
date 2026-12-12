@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Levanto – Verwaltung</title>
+<meta name="theme-color" content="#0e5a7a">
+<meta name="apple-mobile-web-app-title" content="Levanto Admin">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+@font-face{font-family:Inter;src:url(Inter-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(Inter-SemiBold.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(InterDisplay-Bold.woff) format("woff");font-weight:500 700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#0c2230);--card:light-dark(#fff,#123247);--ink:light-dark(#14262f,#eef3f5);--mute:light-dark(#5b6b72,#a9bcc5);--sea:#0e5a7a;--ochre:#e9b44c;--coral:#e8543a;--line:light-dark(#e6ddcf,#21465c);--ok:#2f7a55;--soft:light-dark(#f1ebe0,#183d54)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Display",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;padding:0 14px;cursor:pointer;font-weight:600;background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sea);color:#fff;padding:18px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(26px,5vw,36px)}
+header a{color:#fff;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tabs button[aria-pressed=true]{background:var(--sea);color:#fff}
+.req h3{font-size:20px;margin:0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.meta{color:var(--mute);font-size:15px;margin:4px 0 0}
+.chip{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.offen{background:var(--ochre);color:#14262f}.bestätigt{background:var(--ok);color:#fff}.abgelehnt{background:var(--line);color:var(--ink)}.eigentümer{background:var(--sea);color:#fff}
+.g{font-size:13px;color:var(--mute);margin-left:6px}
+.note{background:var(--soft);border-radius:10px;padding:8px 12px;margin:10px 0 0;white-space:pre-wrap}
+.hist{font-size:13px;color:var(--mute);white-space:pre-wrap;margin:8px 0 0}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.yes{background:var(--ok);color:#fff}.no{background:var(--coral);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;margin:8px 0 0}
+.chk input{width:22px;min-height:22px;height:22px}
+.msg{font-size:14px;margin:8px 0 0;font-weight:500}.msg.err{color:var(--coral)}.msg.okm{color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.small{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Levanto · Verwaltung</h1><a href="./">Zur Buchungsseite</a></div></header>
+
+<main class="wrap">
+  <section class="card" id="login" hidden>
+    <h2>Anmelden</h2>
+    <form id="lf" novalidate>
+      <label for="em">Deine E-Mail-Adresse</label>
+      <input id="em" type="email" autocomplete="email" inputmode="email">
+      <button class="yes" type="submit" style="margin-top:12px;width:100%">Anmeldelink senden</button>
+    </form>
+    <form id="cf" novalidate hidden>
+      <p>Wir haben dir eine E-Mail geschickt. Tippe auf den Link darin – oder gib hier den 6-stelligen Code ein.</p>
+      <label for="cd">Code aus der E-Mail</label>
+      <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="yes" type="submit" style="margin-top:12px;width:100%">Anmelden</button>
+      <button type="button" id="back" style="margin-top:8px;width:100%">Andere Adresse / neuen Code</button>
+    </form>
+    <p class="msg" id="lmsg" role="status"></p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="tabs" role="group" aria-label="Filter">
+      <button data-f="offen" aria-pressed="true">Offen</button>
+      <button data-f="kommend" aria-pressed="false">Kommende</button>
+      <button data-f="alle" aria-pressed="false">Alle</button>
+      <button id="reload" style="margin-left:auto" aria-label="Neu laden">↻ Neu laden</button>
+    </div>
+    <p class="msg" id="gmsg" role="status"></p>
+    <div id="list"></div>
+
+    <section class="card">
+      <h2>Eigene Nutzung eintragen</h2>
+      <form id="ef" novalidate>
+        <div class="two">
+          <div><label for="ef-from">Von</label><input type="date" id="ef-from"></div>
+          <div><label for="ef-to">Bis</label><input type="date" id="ef-to"></div>
+        </div>
+        <label for="ef-name">Wer</label><input id="ef-name" value="Wir">
+        <label for="ef-note">Notiz</label><input id="ef-note">
+        <button class="yes" type="submit" style="margin-top:12px">Eintragen</button>
+        <p class="msg" id="emsg" role="status"></p>
+      </form>
+    </section>
+    <p class="small" style="margin:16px 0 32px"><span id="who"></span> · <button id="logout" style="min-height:36px">Abmelden</button> · Alle Änderungen landen direkt in der Google-Tabelle.</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const API=(window.LEVANTO_API||'').trim();
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>/^\d{4}-\d\d-\d\d$/.test(s)?parse(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):s;
+const nights=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const today=key(new Date());
+let sess='',items=[],filter='offen';
+try{sess=localStorage.getItem('levanto-sitzung')||''}catch(e){}
+const store=v=>{sess=v;try{v?localStorage.setItem('levanto-sitzung',v):localStorage.removeItem('levanto-sitzung')}catch(e){}};
+
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,sitzung:sess})});
+  const j=await r.json();
+  if(j&&j.auth){store('');show(false)}
+  return j;
+}
+function show(loggedIn){$('#login').hidden=loggedIn;$('#app').hidden=!loggedIn}
+
+async function load(){
+  $('#gmsg').textContent='Lade …';$('#gmsg').className='msg';
+  try{
+    const j=await call({action:'liste'});
+    if(!j.ok){show(false);$('#lmsg').textContent=j.error||'Fehler';$('#lmsg').className='msg err';return}
+    $('#who').textContent=j.wer?'Angemeldet als '+j.wer:'';
+    items=j.eintraege||[];show(true);$('#gmsg').textContent='';render();
+  }catch(e){$('#gmsg').textContent='Verbindung fehlgeschlagen. Bitte neu laden.';$('#gmsg').className='msg err'}
+}
+
+function visible(){
+  let l=items.slice();
+  if(filter==='offen')l=l.filter(x=>x.status==='offen');
+  if(filter==='kommend')l=l.filter(x=>x.to>=today&&x.status!=='abgelehnt');
+  return l.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+}
+function render(){
+  const n=items.filter(x=>x.status==='offen').length;
+  $('[data-f=offen]').textContent=`Offen${n?' ('+n+')':''}`;
+  const l=visible();
+  $('#list').innerHTML=l.length?l.map(card).join(''):`<p class="empty">${filter==='offen'?'Keine offenen Anfragen.':'Keine Einträge.'}</p>`;
+}
+function card(x){
+  const mailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.kontakt);
+  const own=x.status==='eigentümer';
+  return `<article class="card req" data-id="${esc(x.id)}">
+    <div class="top"><div><h3>${esc(x.name||'–')}<span class="g">${esc(x.gruppe&&x.gruppe!=='eigentümer'?x.gruppe:'')}</span></h3>
+      <p class="meta">${esc(fmt(x.from))} – ${esc(fmt(x.to))} · ${nights(x.from,x.to)} Nächte${own?'':' · '+esc(x.personen)+' Pers.'}${x.betrag?' · '+esc(x.betrag)+' €':''}</p>
+      ${x.kontakt?`<p class="meta">${esc(x.kontakt)}</p>`:''}</div>
+      <span class="chip ${esc(x.status)}">${esc(x.status)}</span></div>
+    ${x.nachricht?`<p class="note">${esc(x.nachricht)}</p>`:''}
+    ${x.antwort?`<p class="hist">${esc(x.antwort)}</p>`:''}
+    ${own?'':`<label for="t-${esc(x.id)}">Antwort an den Gast (optional)</label>
+    <textarea id="t-${esc(x.id)}" rows="2" placeholder="z. B. Schlüssel liegt bei der Nachbarin"></textarea>
+    <label class="chk"><input type="checkbox" class="m" ${mailOk?'checked':'disabled'}> ${mailOk?'Per E-Mail an '+esc(x.kontakt)+' senden':'Keine E-Mail-Adresse – bitte selbst Bescheid geben'}</label>`}
+    <div class="act">
+      ${!own&&x.status!=='bestätigt'?'<button class="yes" data-s="bestätigt">Bestätigen</button>':''}
+      ${!own&&x.status!=='abgelehnt'?'<button class="no" data-s="abgelehnt">Ablehnen</button>':''}
+      ${!own?'<button data-s="same">Nur Nachricht</button>':''}
+      ${!own&&x.status!=='offen'?'<button data-s="offen">Wieder offen</button>':''}
+      <button data-del>Löschen</button>
+    </div>
+    <p class="msg" role="status"></p>
+  </article>`;
+}
+
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const c=b.closest('.req'),id=c.dataset.id,x=items.find(i=>i.id===id),m=c.querySelector('.msg');
+  const say=(t,k)=>{m.textContent=t;m.className='msg '+(k||'')};
+  if(b.hasAttribute('data-del')){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}
+    b.disabled=true;const j=await call({action:'loeschen',id}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+    if(j.ok){items=items.filter(i=>i.id!==id);render()}else{say(j.error,'err');b.disabled=false}
+    return;
+  }
+  const s=b.dataset.s;if(!s)return;
+  const status=s==='same'?x.status:s;
+  const antwort=(c.querySelector('textarea')||{}).value||'';
+  const mail=!!(c.querySelector('.m:checked'));
+  if(s==='same'&&!antwort.trim())return say('Bitte eine Nachricht eingeben.','err');
+  c.querySelectorAll('button').forEach(k=>k.disabled=true);say('Speichere …');
+  const j=await call({action:'status',id,status,antwort,mail,trotzdem:b.dataset.force==='1'}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+  c.querySelectorAll('button').forEach(k=>k.disabled=false);
+  if(!j.ok){
+    say(j.error||'Fehler','err');
+    if(j.konflikt){const f=document.createElement('button');f.className='yes';f.dataset.s=s;f.dataset.force='1';f.textContent='Trotzdem bestätigen';c.querySelector('.act').prepend(f)}
+    return;
+  }
+  say(j.mail?'Gespeichert und E-Mail gesendet.':'Gespeichert.','okm');
+  setTimeout(load,900);
+});
+
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(k=>k.setAttribute('aria-pressed',k===b));render();
+}));
+$('#reload').addEventListener('click',load);
+const lsay=(t,k)=>{$('#lmsg').textContent=t;$('#lmsg').className='msg '+(k||'')};
+let lastMail='';
+try{lastMail=localStorage.getItem('levanto-mail')||''}catch(e){}
+$('#em').value=lastMail;
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();const em=$('#em').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return lsay('Bitte eine gültige E-Mail-Adresse eingeben.','err');
+  lastMail=em;try{localStorage.setItem('levanto-mail',em)}catch(x){}
+  e.submitter&&(e.submitter.disabled=true);lsay('Sende …');
+  try{await call({action:'anmelden',email:em});$('#lf').hidden=true;$('#cf').hidden=false;lsay('');$('#cd').focus()}
+  catch(x){lsay('Verbindung fehlgeschlagen.','err')}
+  finally{e.submitter&&(e.submitter.disabled=false)}
+});
+$('#cf').addEventListener('submit',async e=>{
+  e.preventDefault();const code=$('#cd').value.trim();
+  if(!/^\d{6}$/.test(code))return lsay('Der Code hat 6 Ziffern.','err');
+  lsay('Prüfe …');
+  const j=await call({action:'einloesen',email:lastMail,code}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+  if(j.ok){store(j.sitzung);lsay('');$('#cd').value='';load()}else lsay(j.error,'err');
+});
+$('#back').addEventListener('click',()=>{$('#cf').hidden=true;$('#lf').hidden=false;lsay('')});
+$('#logout').addEventListener('click',async()=>{try{await call({action:'abmelden'})}catch(x){}store('');items=[];$('#lf').hidden=false;$('#cf').hidden=true;show(false)});
+$('#ef').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#emsg');
+  const r={action:'eigen',from:$('#ef-from').value,to:$('#ef-to').value,name:$('#ef-name').value.trim()||'Wir',notiz:$('#ef-note').value.trim()};
+  if(!r.from||!r.to||r.to<=r.from){m.textContent='Bitte gültigen Zeitraum wählen.';m.className='msg err';return}
+  const j=await call(r).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+  if(j.ok){m.textContent='Eingetragen.';m.className='msg okm';$('#ef-from').value=$('#ef-to').value=$('#ef-note').value='';load()}
+  else{m.textContent=j.error;m.className='msg err'}
+});
+
+(async()=>{
+  if(!API){show(false);lsay('In config.js fehlt die Script-Adresse.','err');return}
+  const m=location.hash.match(/^#login=([a-f0-9]{20,})$/);
+  if(m){
+    history.replaceState(null,'',location.pathname);show(false);lsay('Melde an …');
+    const j=await call({action:'einloesen',token:m[1]}).catch(()=>({ok:false,error:'Verbindung fehlgeschlagen.'}));
+    if(j.ok)store(j.sitzung);else{lsay(j.error,'err');return}
+  }
+  if(sess)load();else show(false);
+})();
+}
+</script>
+</body>
+</html>
