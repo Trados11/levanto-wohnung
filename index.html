@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ferienwohnung Levanto – Buchung</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0e5a7a">
+<meta name="apple-mobile-web-app-title" content="Levanto">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
+@font-face{font-family:Inter;src:url(Inter-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(Inter-SemiBold.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(InterDisplay-Bold.woff) format("woff");font-weight:500 700;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#0c2230);--card:light-dark(#fff,#123247);--ink:light-dark(#14262f,#eef3f5);--mute:light-dark(#5b6b72,#a9bcc5);--sea:#0e5a7a;--ochre:#e9b44c;--coral:#e8543a;--line:light-dark(#e6ddcf,#21465c);--ok:#2f7a55}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1,h2,h3{font-family:"Inter Display",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
 h2{font-size:clamp(24px,4vw,32px)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 button,input,textarea,select{font:inherit;font-size:16px}
@@ -24,7 +30,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 
 <style>
 .hero{background:var(--sea);color:#fff;position:relative;overflow:hidden}
-.hero svg{display:block;width:100%;height:clamp(150px,26vw,260px)}
+.hero svg{display:block;width:100%;height:clamp(210px,26vw,260px)}
 .hero .t{position:absolute;left:0;right:0;top:0;padding:20px 0}
 .hero h1{font-size:clamp(32px,6vw,52px);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25)}
 .hero p{margin:0;font-size:17px;max-width:34em;text-shadow:0 1px 8px rgba(0,0,0,.3)}
@@ -52,6 +58,11 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 .calhead h2{margin:0;font-size:24px}
 .calhead button{background:transparent;color:var(--ink);border:1px solid var(--line);width:44px;padding:0;font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cals{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:20px}
+.cals h3{font-size:17px;margin:0 0 6px;text-align:center}
+.price{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#fdf1d6,#21465c)}
+.price b{font-family:"Inter Display",Inter,sans-serif;font-size:22px;display:block}
+.price small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .wd{font-size:13px;color:var(--mute);text-align:center;padding:4px 0}
 .d{aspect-ratio:1;border-radius:10px;background:light-dark(#f1ebe0,#183d54);color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center;padding:0;min-height:40px;font-size:15px;position:relative}
 .d.past{opacity:.35;cursor:default}
@@ -71,8 +82,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
       <h2 id="mon"></h2>
       <button id="next" aria-label="Nächster Monat">›</button>
     </div>
-    <div class="grid" id="wds"></div>
-    <div class="grid" id="days"></div>
+    <div class="cals" id="cals"></div>
     <div class="key">
       <span><i style="background:light-dark(#f1ebe0,#183d54)"></i>frei</span>
       <span><i style="background:var(--ochre)"></i>angefragt</span>
@@ -100,6 +110,7 @@ form input,form textarea{width:100%;border:1px solid var(--line);border-radius:1
         <div><label for="to">Abreise</label><input type="date" id="to" required></div>
       </div>
       <p class="nights" id="nights"></p>
+      <div class="price" id="price" hidden></div>
       <label for="name">Dein Name</label><input id="name" autocomplete="name" required>
       <div class="two">
         <div><label for="people">Personen</label><input id="people" type="number" min="1" max="12" value="2" inputmode="numeric"></div>
@@ -117,7 +128,7 @@ form input,form textarea{width:100%;border:1px solid var(--line);border-radius:1
 .rules{padding:16px 0 8px}
 .rules ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .rules li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.rules b{display:block;font-family:Outfit,sans-serif;font-size:18px;margin-bottom:2px}
+.rules b{display:block;font-family:"Inter Display",Inter,sans-serif;font-size:18px;margin-bottom:2px}
 .small{font-size:13px;color:var(--mute)}
 </style>
 <section class="wrap rules" aria-labelledby="hr">
@@ -171,36 +182,62 @@ function conflict(a,b){
  for(let d=parse(a);key(d)<b;d.setDate(d.getDate()+1)){const s=nightState(key(d));if(s==='booked'||s==='own')return key(d)}
  return null;
 }
-$('#wds').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('');
-function renderCal(){
- $('#mon').textContent=view.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
- const first=(view.getDay()+6)%7,len=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('');
+let nMon=1;
+function monthHTML(y,m){
+ const first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
  let h='';for(let j=0;j<first;j++)h+='<div></div>';
  for(let d=1;d<=len;d++){
-  const k=key(new Date(view.getFullYear(),view.getMonth(),d)),past=k<today;
+  const k=key(new Date(y,m,d)),past=k<today;
   const inSel=sel.a&&(k===sel.a||(sel.b&&k>=sel.a&&k<=sel.b));
   const cls=['d',past?'past':'',nightState(k),inSel?'sel':'',k===today?'today':''].join(' ');
   h+=`<button type="button" class="${cls}" data-k="${k}" ${past?'disabled':''} aria-label="${fmt(k)}">${d}</button>`;
  }
- $('#days').innerHTML=h;
+ const t=new Date(y,m,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ return `<div>${nMon>1?`<h3>${t}</h3>`:''}<div class="grid">${WD}${h}</div></div>`;
 }
-$('#days').addEventListener('click',e=>{
+function renderCal(){
+ const ms=[];for(let j=0;j<nMon;j++)ms.push(new Date(view.getFullYear(),view.getMonth()+j,1));
+ const t=d=>d.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ $('#mon').textContent=nMon>1?t(ms[0]).split(' ')[0]+' – '+t(ms[ms.length-1]):t(ms[0]);
+ $('#cals').style.setProperty('--n',nMon);
+ $('#cals').innerHTML=ms.map(d=>monthHTML(d.getFullYear(),d.getMonth())).join('');
+}
+const calRO=new ResizeObserver(()=>{const n=$('#cals').clientWidth>=560?2:1;if(n!==nMon){nMon=n;renderCal()}});
+calRO.observe($('#cals'));
+$('#cals').addEventListener('click',e=>{
  const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
  if(!sel.a||sel.b||k<=sel.a){sel.a=k;sel.b=null}else sel.b=k;
  $('#from').value=sel.a||'';$('#to').value=sel.b||'';showNights();renderCal();
 });
 $('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
 $('#next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+const P=window.LEVANTO_PREISE||{};
+const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:v%1?2:0});
 function showNights(){
- const a=$('#from').value,b=$('#to').value;
- $('#nights').textContent=a&&b&&b>a?`${nightsOf(a,b)} Nächte · ${fmt(a)} – ${fmt(b)}`:'';
+ const a=$('#from').value,b=$('#to').value,ok=a&&b&&b>a;
+ $('#nights').textContent=ok?`${nightsOf(a,b)} Nächte · ${fmt(a)} – ${fmt(b)}`:'';
+ const box=$('#price'),pn=+P.proNacht||0,pp=+P.proPersonUndNacht||0,er=+P.endreinigung||0;
+ if(!ok||!(pn||pp||er)){box.hidden=true;return}
+ const n=nightsOf(a,b),pers=Math.max(1,+$('#people').value||1),parts=[];
+ if(pn)parts.push(`${n} × ${eur(pn)} pro Nacht`);
+ if(pp)parts.push(`${n} × ${pers} Pers. × ${eur(pp)}`);
+ if(er)parts.push(`Endreinigung ${eur(er)}`);
+ const sum=n*pn+n*pers*pp+er;
+ box.hidden=false;
+ box.innerHTML='<span>Euer Kostenbeitrag</span><b></b><small></small>'+(P.hinweis?'<small></small>':'');
+ const sm=box.querySelectorAll('small');
+ box.querySelector('b').textContent=eur(sum);sm[0].textContent=parts.join(' + ');
+ if(P.hinweis)sm[1].textContent=P.hinweis;
 }
+$('#people').addEventListener('input',showNights);
 ['from','to'].forEach(id=>$('#'+id).addEventListener('change',()=>{
  sel.a=$('#from').value||null;sel.b=$('#to').value||null;showNights();
  if(sel.a){const d=parse(sel.a);view.setFullYear(d.getFullYear(),d.getMonth(),1)}renderCal();
 }));
 
 try{const c=localStorage.getItem('levanto-code');if(c)$('#code').value=c}catch(e){}
+{const q=new URLSearchParams(location.search).get('code');if(q){$('#code').value=q;try{localStorage.setItem('levanto-code',q)}catch(e){}history.replaceState(null,'',location.pathname)}}
 
 async function load(){
  if(!API){$('#state').textContent='Noch nicht verbunden: in config.js fehlt die Adresse der Google-Tabelle.';return}
