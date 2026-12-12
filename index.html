@@ -45,8 +45,8 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
     <path d="M0 262 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#7cc3dc" stroke-width="2" fill="none" opacity=".6"/>
   </svg>
   <div class="t"><div class="wrap">
-    <h1>Unsere Wohnung in Levanto</h1>
-    <p>Für Freunde und Familie: freie Nächte ansehen und anfragen.</p>
+    <h1 id="titel">Unsere Wohnung in Levanto</h1>
+    <p id="untertitel">Für Freunde und Familie: freie Nächte ansehen und anfragen.</p>
   </div></div>
 </header>
 
@@ -118,6 +118,7 @@ form input,form textarea{width:100%;border:1px solid var(--line);border-radius:1
       </div>
       <label for="note">Nachricht (optional)</label><textarea id="note" rows="3"></textarea>
       <label for="code">Gästecode</label><input id="code" autocomplete="off" placeholder="steht in unserer Einladung">
+      <p class="nights" id="codehint" role="status"></p>
       <button class="primary" type="submit">Anfrage senden</button>
       <p class="msg" id="fmsg" role="status"></p>
     </form>
@@ -133,8 +134,7 @@ form input,form textarea{width:100%;border:1px solid var(--line);border-radius:1
 </style>
 <section class="wrap rules" aria-labelledby="hr">
   <h2 id="hr">Hausregeln</h2>
-  <p class="small">Beispielregeln – bitte an eure Wohnung anpassen.</p>
-  <ul id="rl"></ul>
+    <ul id="rl"></ul>
 </section>
 
 <script src="config.js"></script>
@@ -168,7 +168,10 @@ const rules=[
  ['Bei der Abreise','Kühlschrank leeren, Fenster und Fensterläden schließen, Strom am Boiler aus.'],
  ['Schäden','Kann passieren – bitte einfach kurz melden, damit wir es reparieren können.']
 ];
-$('#rl').innerHTML=rules.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join('');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showRules(list){$('#rl').innerHTML=list.map(([t,d])=>`<li><b>${esc(t)}</b>${esc(d)}</li>`).join('')}
+showRules(rules);
+let maxP=12,minN=1;
 
 let ranges=[];
 const view=new Date();view.setDate(1);
@@ -212,7 +215,7 @@ $('#cals').addEventListener('click',e=>{
 });
 $('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
 $('#next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
-const P=window.LEVANTO_PREISE||{};
+let P={};
 const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:v%1?2:0});
 function showNights(){
  const a=$('#from').value,b=$('#to').value,ok=a&&b&&b>a;
@@ -243,7 +246,17 @@ async function load(){
  if(!API){$('#state').textContent='Noch nicht verbunden: in config.js fehlt die Adresse der Google-Tabelle.';return}
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
  try{
-  const r=await fetch(API,{signal:ctl.signal});const j=await r.json();
+  const code=$('#code').value.trim();
+  const r=await fetch(API+(code?'?code='+encodeURIComponent(code):''),{signal:ctl.signal});const j=await r.json();
+  P=(j.preise&&typeof j.preise==='object')?j.preise:{};
+  const tx=j.texte||{};
+  if(tx.titel){$('#titel').textContent=tx.titel;document.title=tx.titel+' – Buchung'}
+  if(tx.untertitel)$('#untertitel').textContent=tx.untertitel;
+  if(+tx.maxPersonen>0){maxP=+tx.maxPersonen;$('#people').max=maxP}
+  if(+tx.minNaechte>0)minN=+tx.minNaechte;
+  if(Array.isArray(j.regeln)&&j.regeln.length)showRules(j.regeln.map(r=>[r.titel,r.text]));
+  $('#codehint').textContent=code&&!j.gruppe?'Diesen Gästecode kennen wir nicht – bitte prüfen.':'';
+  showNights();
   ranges=(j.ranges||[]).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.from)&&/^\d{4}-\d\d-\d\d$/.test(r.to));
   $('#state').textContent='Tippe auf zwei Tage, um einen Zeitraum zu wählen.';renderCal();
  }catch(e){$('#state').textContent='Der Kalender konnte gerade nicht geladen werden. Bitte später erneut öffnen.'}
@@ -256,6 +269,8 @@ $('#f').addEventListener('submit',async e=>{
  const r={from:$('#from').value,to:$('#to').value,name:$('#name').value.trim(),people:+$('#people').value||1,contact:$('#contact').value.trim(),note:$('#note').value.trim(),code:$('#code').value.trim()};
  if(!r.from||!r.to||r.to<=r.from)return say('Bitte An- und Abreise wählen (Abreise nach Anreise).','err');
  if(r.from<today)return say('Die Anreise liegt in der Vergangenheit.','err');
+ if(nightsOf(r.from,r.to)<minN)return say(`Bitte mindestens ${minN} Nächte wählen.`,'err');
+ if(r.people>maxP)return say(`Die Wohnung ist für höchstens ${maxP} Personen.`,'err');
  if(!r.name)return say('Bitte deinen Namen angeben.','err');
  if(!r.code)return say('Bitte den Gästecode eingeben.','err');
  const c=conflict(r.from,r.to);if(c)return say(`Am ${fmt(c)} ist die Wohnung schon belegt.`,'err');
@@ -272,6 +287,7 @@ $('#f').addEventListener('submit',async e=>{
  finally{if(btn)btn.disabled=false}
 });
 
+$('#code').addEventListener('change',()=>{try{localStorage.setItem('levanto-code',$('#code').value.trim())}catch(e){}load()});
 renderCal();load();
 }
 </script>
