@@ -109,7 +109,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 
 <style>
 form label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-form input,form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+form input,form textarea,form select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .two>div{min-width:0}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:1.3}
@@ -125,7 +125,8 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:2px}
 #peoplebox[hidden]+div{grid-column:1/-1}
 fieldset.fam{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:12px 0 0}
 fieldset.fam legend{font-weight:600;font-size:14px;padding:0 4px}
-.fchk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;cursor:pointer}
+.fchk{display:flex;align-items:center;gap:10px;min-height:32px;padding:2px 0;font-weight:500;cursor:pointer}
+form select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .fchk input{width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--sea)}
 .mine li{list-style:none;padding:12px 0;border-top:1px solid var(--line)}
 .mine li:first-child{border-top:0;padding-top:0}
@@ -156,12 +157,12 @@ fieldset.fam legend{font-weight:600;font-size:14px;padding:0 4px}
           <legend data-t="famWho">Wer aus der Familie kommt?</legend>
           <div id="famlist"></div>
           <label for="gaeste" data-t="famGuests">Weitere Gäste (Freunde der Familie)</label>
-          <input id="gaeste" type="number" min="0" max="20" value="0" inputmode="numeric">
+          <select id="gaeste"><option value="0">0</option></select>
           <p class="nights" id="famtotal"></p>
         </fieldset>
         <div id="namebox"><label for="name" data-t="name">Dein Name</label><input id="name" autocomplete="name" required></div>
         <div class="two">
-          <div id="peoplebox"><label for="people" data-t="persons">Personen</label><input id="people" type="number" min="1" max="12" value="2" inputmode="numeric"></div>
+          <div id="peoplebox"><label for="people" data-t="persons">Personen</label><select id="people"><option value="2">2</option></select></div>
           <div><label for="contact" data-t="contact">Telefon oder E-Mail</label><input id="contact" autocomplete="email"></div>
         </div>
         <div class="price" id="price" hidden></div>
@@ -338,7 +339,7 @@ function showNights(){
  box.hidden=false;
  box.innerHTML=`<span>${esc(t('priceTitle'))}</span><b>${esc(eur(n*pn+n*pers*pp+er))}</b><small>${esc(parts.join(' + '))}</small>${hint?`<small>${esc(hint)}</small>`:''}`;
 }
-$('#people').addEventListener('input',showNights);
+$('#people').addEventListener('change',showNights);
 ['from','to'].forEach(id=>$('#'+id).addEventListener('change',()=>{
  sel.a=$('#from').value||null;sel.b=$('#to').value||null;showNights();
  if(sel.a){const d=parse(sel.a);view.setFullYear(d.getFullYear(),d.getMonth(),1)}renderCal();
@@ -375,16 +376,25 @@ function setPhoto(src){
 let famList=[];const famSel=new Set();
 const isFam=()=>gruppe==='familie'&&famList.length>0;
 const gaesteVal=()=>Math.max(0,Math.floor(+$('#gaeste').value||0));
+function fillSelect(el,from,to,keep){
+ const cur=+el.value,v=Math.min(Math.max(isNaN(cur)?keep:cur,from),to);
+ el.innerHTML=Array.from({length:Math.max(0,to-from+1)},(_,k)=>`<option value="${from+k}"${from+k===keep?' selected':''}>${from+k}</option>`).join('');
+ el.value=String(v);
+}
+function fillCounts(){
+ fillSelect($('#people'),1,Math.max(1,maxP),2);
+ fillSelect($('#gaeste'),0,Math.max(0,maxP-Math.max(1,famSel.size)),0);
+}
 function famTotal(){$('#famtotal').textContent=isFam()?t('famTotal',{n:famSel.size+gaesteVal()}):''}
 function renderFam(){
  const on=isFam();
  $('#fam').hidden=!on;$('#namebox').hidden=on;$('#peoplebox').hidden=on;
  [...famSel].forEach(n=>{if(!famList.includes(n))famSel.delete(n)});
  $('#famlist').innerHTML=famList.map((n,i)=>`<label class="fchk"><input type="checkbox" data-i="${i}" ${famSel.has(n)?'checked':''}> ${esc(n)}</label>`).join('');
- famTotal();
+ fillCounts();famTotal();
 }
-$('#famlist').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c)return;const n=famList[+c.dataset.i];c.checked?famSel.add(n):famSel.delete(n);famTotal();showNights()});
-$('#gaeste').addEventListener('input',()=>{famTotal();showNights()});
+$('#famlist').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c)return;const n=famList[+c.dataset.i];c.checked?famSel.add(n):famSel.delete(n);fillCounts();famTotal();showNights()});
+$('#gaeste').addEventListener('change',()=>{famTotal();showNights()});
 function applyData(j){
  ranges=(j.ranges||[]).filter(r=>isDate(r.from)&&isDate(r.to));
  P=(j.preise&&typeof j.preise==='object')?j.preise:{};
@@ -397,7 +407,8 @@ function applyData(j){
  if(unter)$('#untertitel').textContent=unter;
  setPhoto(tx.titelbild);
  {const f=String(tx.titelbild_fokus||'').trim();$('#photo').style.objectPosition=/^\d{1,3}% \d{1,3}%$/.test(f)?f:''}
- if(+tx.maxPersonen>0){maxP=+tx.maxPersonen;$('#people').max=maxP}
+ if(+tx.maxPersonen>0)maxP=+tx.maxPersonen;
+ fillCounts();
  if(+tx.minNaechte>0)minN=+tx.minNaechte;
  const rl=Array.isArray(j.regeln)?j.regeln:[];
  $('#rl').innerHTML=rl.map(r=>`<li><b>${esc(r['titel_'+lang]||r.titel)}</b>${esc(r['text_'+lang]||r.text)}</li>`).join('');
@@ -479,12 +490,12 @@ $('#f').addEventListener('submit',async e=>{
   ls.set('levanto-code',r.code);
   if(j.id){mine.push({id:j.id,from:r.from,to:r.to});saveMine()}
   say('thanks','ok');
-  const code=r.code;$('#f').reset();$('#code').value=code;famSel.clear();renderFam();sel.a=sel.b=null;showNights();load();
+  const code=r.code;$('#f').reset();$('#code').value=code;famSel.clear();renderFam();fillCounts();sel.a=sel.b=null;showNights();load();
  }catch(err){say('sendFail','err')}
  finally{if(btn)btn.disabled=false}
 });
 
-applyTexts();load();
+fillCounts();applyTexts();load();
 }
 </script>
 </body>
