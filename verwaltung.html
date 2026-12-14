@@ -197,6 +197,7 @@ function card(x){
   return `<article class="card req" data-id="${esc(x.id)}">
     <div class="top"><div><h3>${esc(x.name||'–')}<span class="g">${esc(x.gruppe&&x.gruppe!=='eigentümer'?x.gruppe:'')}</span></h3>
       <p class="meta">${esc(fmt(x.from))} – ${esc(fmt(x.to))} · ${nights(x.from,x.to)} Nächte${own?'':' · '+esc(x.personen)+' Pers.'}${x.betrag?' · '+esc(x.betrag)+' €':''}</p>
+      ${x.familie?`<p class="meta">Familie: ${esc(x.familie)}${x.gaeste?' + '+esc(x.gaeste)+' Gäste':''}</p>`:''}
       ${x.kontakt?`<p class="meta">${esc(x.kontakt)}</p>`:''}
       ${!own&&(x.sprache&&x.sprache!=='de'||x.erinnert)?`<p class="meta">${x.sprache&&x.sprache!=='de'?'Sprache: '+esc(x.sprache.toUpperCase()):''}${x.erinnert?(x.sprache&&x.sprache!=='de'?' · ':'')+'Gästeinfos gesendet '+esc(x.erinnert):''}</p>`:''}</div>
       <span class="chip ${esc(x.status)}">${esc(x.status)}</span></div>

@@ -122,6 +122,11 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:2px}
 .msg.err{color:var(--coral)}.msg.ok{color:var(--ok)}
 .nights{font-size:14px;color:var(--mute);margin:6px 0 0}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#peoplebox[hidden]+div{grid-column:1/-1}
+fieldset.fam{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:12px 0 0}
+fieldset.fam legend{font-weight:600;font-size:14px;padding:0 4px}
+.fchk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;cursor:pointer}
+.fchk input{width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--sea)}
 .mine li{list-style:none;padding:12px 0;border-top:1px solid var(--line)}
 .mine li:first-child{border-top:0;padding-top:0}
 .mine ul{margin:0;padding:0}
@@ -147,12 +152,19 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:2px}
           <div><label for="to" data-t="departure">Abreise</label><input type="date" id="to" required></div>
         </div>
         <p class="nights" id="nights"></p>
-        <div class="price" id="price" hidden></div>
-        <label for="name" data-t="name">Dein Name</label><input id="name" autocomplete="name" required>
+        <fieldset class="fam" id="fam" hidden>
+          <legend data-t="famWho">Wer aus der Familie kommt?</legend>
+          <div id="famlist"></div>
+          <label for="gaeste" data-t="famGuests">Weitere Gäste (Freunde der Familie)</label>
+          <input id="gaeste" type="number" min="0" max="20" value="0" inputmode="numeric">
+          <p class="nights" id="famtotal"></p>
+        </fieldset>
+        <div id="namebox"><label for="name" data-t="name">Dein Name</label><input id="name" autocomplete="name" required></div>
         <div class="two">
-          <div><label for="people" data-t="persons">Personen</label><input id="people" type="number" min="1" max="12" value="2" inputmode="numeric"></div>
+          <div id="peoplebox"><label for="people" data-t="persons">Personen</label><input id="people" type="number" min="1" max="12" value="2" inputmode="numeric"></div>
           <div><label for="contact" data-t="contact">Telefon oder E-Mail</label><input id="contact" autocomplete="email"></div>
         </div>
+        <div class="price" id="price" hidden></div>
         <label for="note" data-t="note">Nachricht (optional)</label><textarea id="note" rows="3"></textarea>
         <label for="code" data-t="code">Gästecode</label><input id="code" autocomplete="off" data-tp="codePh" placeholder="steht in unserer Einladung">
         <p class="nights" id="codehint" role="status"></p>
@@ -202,7 +214,7 @@ de:{free:'frei',pending:'angefragt',booked:'vergeben',own:'wir selbst',loading:'
  name:'Dein Name',persons:'Personen',contact:'Telefon oder E-Mail',note:'Nachricht (optional)',code:'Gästecode',codePh:'steht in unserer Einladung',submit:'Anfrage senden',
  sending:'Wird gesendet …',thanks:'Danke! Deine Anfrage ist eingegangen – wir melden uns.',sendFail:'Senden hat nicht geklappt. Bitte später noch einmal versuchen.',
  nights:'{n} Nächte · {a} – {b}',priceTitle:'Euer Kostenbeitrag',perNight:'{n} × {v} pro Nacht',perPerson:'{n} × {p} Pers. × {v}',cleaning:'Endreinigung {v}',
- errDates:'Bitte An- und Abreise wählen (Abreise nach Anreise).',errPast:'Die Anreise liegt in der Vergangenheit.',errName:'Bitte deinen Namen angeben.',errCode:'Bitte den Gästecode eingeben.',
+ errDates:'Bitte An- und Abreise wählen (Abreise nach Anreise).',errPast:'Die Anreise liegt in der Vergangenheit.',errName:'Bitte deinen Namen angeben.',errCode:'Bitte den Gästecode eingeben.',famWho:'Wer aus der Familie kommt?',famGuests:'Weitere Gäste (Freunde der Familie)',famTotal:'{n} Personen insgesamt',errFam:'Bitte mindestens ein Familienmitglied auswählen.',perGuest:'{n} × {p} Gäste × {v}',
  errMin:'Bitte mindestens {n} Nächte wählen.',errMax:'Die Wohnung ist für höchstens {n} Personen.',takenOn:'Am {d} ist die Wohnung schon belegt.',
  dayTaken:'Dieser Tag ist schon belegt – bitte einen freien Anreisetag wählen.',pickDep:'Jetzt den Abreisetag antippen.',codeUnknown:'Diesen Gästecode kennen wir nicht – bitte prüfen.',
  rules:'Hausregeln',mine:'Deine Anfragen',offen:'offen',bestätigt:'bestätigt',abgelehnt:'abgelehnt',remove:'Ausblenden',admin:'Verwaltung',prev:'Vorheriger Monat',next:'Nächster Monat',gone:'nicht mehr vorhanden'},
@@ -212,7 +224,7 @@ en:{free:'free',pending:'requested',booked:'booked',own:'owners',loading:'Loadin
  name:'Your name',persons:'Guests',contact:'Phone or email',note:'Message (optional)',code:'Guest code',codePh:'see our invitation',submit:'Send request',
  sending:'Sending …',thanks:'Thank you! We have received your request and will get back to you.',sendFail:'Sending failed. Please try again later.',
  nights:'{n} nights · {a} – {b}',priceTitle:'Your contribution',perNight:'{n} × {v} per night',perPerson:'{n} × {p} guests × {v}',cleaning:'Final cleaning {v}',
- errDates:'Please choose arrival and departure (departure after arrival).',errPast:'The arrival date is in the past.',errName:'Please enter your name.',errCode:'Please enter the guest code.',
+ errDates:'Please choose arrival and departure (departure after arrival).',errPast:'The arrival date is in the past.',errName:'Please enter your name.',errCode:'Please enter the guest code.',famWho:'Who from the family is coming?',famGuests:'Additional guests (friends of the family)',famTotal:'{n} people in total',errFam:'Please select at least one family member.',perGuest:'{n} × {p} guests × {v}',
  errMin:'Please choose at least {n} nights.',errMax:'The apartment sleeps at most {n} guests.',takenOn:'The apartment is already taken on {d}.',
  dayTaken:'This day is already taken – please choose a free arrival day.',pickDep:'Now tap your departure day.',codeUnknown:'We don’t recognise this guest code – please check.',
  rules:'House rules',mine:'Your requests',offen:'pending',bestätigt:'confirmed',abgelehnt:'declined',remove:'Hide',admin:'Admin',prev:'Previous month',next:'Next month',gone:'no longer available'},
@@ -222,7 +234,7 @@ it:{free:'libero',pending:'richiesto',booked:'occupato',own:'proprietari',loadin
  name:'Il tuo nome',persons:'Persone',contact:'Telefono o e-mail',note:'Messaggio (facoltativo)',code:'Codice ospite',codePh:'lo trovi nel nostro invito',submit:'Invia richiesta',
  sending:'Invio in corso …',thanks:'Grazie! Abbiamo ricevuto la tua richiesta e ti risponderemo presto.',sendFail:'Invio non riuscito. Riprova più tardi.',
  nights:'{n} notti · {a} – {b}',priceTitle:'Il vostro contributo',perNight:'{n} × {v} a notte',perPerson:'{n} × {p} pers. × {v}',cleaning:'Pulizia finale {v}',
- errDates:'Scegli arrivo e partenza (partenza dopo l’arrivo).',errPast:'La data di arrivo è nel passato.',errName:'Inserisci il tuo nome.',errCode:'Inserisci il codice ospite.',
+ errDates:'Scegli arrivo e partenza (partenza dopo l’arrivo).',errPast:'La data di arrivo è nel passato.',errName:'Inserisci il tuo nome.',errCode:'Inserisci il codice ospite.',famWho:'Chi della famiglia viene?',famGuests:'Altri ospiti (amici della famiglia)',famTotal:'{n} persone in totale',errFam:'Seleziona almeno un familiare.',perGuest:'{n} × {p} ospiti × {v}',
  errMin:'Scegli almeno {n} notti.',errMax:'La casa ospita al massimo {n} persone.',takenOn:'Il {d} la casa è già occupata.',
  dayTaken:'Questo giorno è già occupato – scegli un giorno di arrivo libero.',pickDep:'Ora tocca il giorno di partenza.',codeUnknown:'Non riconosciamo questo codice ospite – controlla per favore.',
  rules:'Regole della casa',mine:'Le tue richieste',offen:'in attesa',bestätigt:'confermata',abgelehnt:'rifiutata',remove:'Nascondi',admin:'Gestione',prev:'Mese precedente',next:'Mese successivo',gone:'non più disponibile'}
@@ -316,10 +328,11 @@ function showNights(){
  const a=$('#from').value,b=$('#to').value,ok=isDate(a)&&isDate(b)&&b>a;
  $('#nights').textContent=ok?t('nights',{n:nightsOf(a,b),a:fmt(a),b:fmt(b)}):'';
  const box=$('#price'),pn=+P.proNacht||0,pp=+P.proPersonUndNacht||0,er=+P.endreinigung||0;
- if(!ok||!(pn||pp||er)){box.hidden=true;return}
- const n=nightsOf(a,b),pers=Math.max(1,+$('#people').value||1),parts=[];
+ const fam=isFam(),guests=fam?gaesteVal():0;
+ if(!ok||!(pn||pp||er)||(P.nurGaeste&&!(fam&&guests>0))){box.hidden=true;return}
+ const n=nightsOf(a,b),pers=fam?guests:Math.max(1,+$('#people').value||1),parts=[];
  if(pn)parts.push(t('perNight',{n,v:eur(pn)}));
- if(pp)parts.push(t('perPerson',{n,p:pers,v:eur(pp)}));
+ if(pp)parts.push(t(fam?'perGuest':'perPerson',{n,p:pers,v:eur(pp)}));
  if(er)parts.push(t('cleaning',{v:eur(er)}));
  const hint=P['hinweis_'+lang]||P.hinweis||'';
  box.hidden=false;
@@ -358,10 +371,26 @@ function setPhoto(src){
  img.onerror=()=>{hero.classList.remove('has-photo');img.hidden=true};
  img.src=src;
 }
+/* ---------- Familie ---------- */
+let famList=[];const famSel=new Set();
+const isFam=()=>gruppe==='familie'&&famList.length>0;
+const gaesteVal=()=>Math.max(0,Math.floor(+$('#gaeste').value||0));
+function famTotal(){$('#famtotal').textContent=isFam()?t('famTotal',{n:famSel.size+gaesteVal()}):''}
+function renderFam(){
+ const on=isFam();
+ $('#fam').hidden=!on;$('#namebox').hidden=on;$('#peoplebox').hidden=on;
+ [...famSel].forEach(n=>{if(!famList.includes(n))famSel.delete(n)});
+ $('#famlist').innerHTML=famList.map((n,i)=>`<label class="fchk"><input type="checkbox" data-i="${i}" ${famSel.has(n)?'checked':''}> ${esc(n)}</label>`).join('');
+ famTotal();
+}
+$('#famlist').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c)return;const n=famList[+c.dataset.i];c.checked?famSel.add(n):famSel.delete(n);famTotal();showNights()});
+$('#gaeste').addEventListener('input',()=>{famTotal();showNights()});
 function applyData(j){
  ranges=(j.ranges||[]).filter(r=>isDate(r.from)&&isDate(r.to));
  P=(j.preise&&typeof j.preise==='object')?j.preise:{};
  gruppe=j.gruppe||null;
+ famList=Array.isArray(j.familie)?j.familie.map(String):[];
+ renderFam();
  const tx=j.texte||{},tl=tx[lang]||{},td=tx.de||{};
  const titel=tl.titel||td.titel||tx.titel,unter=tl.untertitel||td.untertitel||tx.untertitel;
  if(titel){$('#titel').textContent=titel;document.title=titel}
@@ -433,8 +462,12 @@ $('#f').addEventListener('submit',async e=>{
  if(!isDate(r.from)||!isDate(r.to)||r.to<=r.from)return say('errDates','err');
  if(r.from<today)return say('errPast','err');
  if(nightsOf(r.from,r.to)<minN)return say('errMin','err',{n:minN});
+ if(isFam()){
+  r.familie=[...famSel];r.gaeste=gaesteVal();r.people=r.familie.length+r.gaeste;r.name='';
+  if(!r.familie.length)return say('errFam','err');
+ }
  if(r.people>maxP)return say('errMax','err',{n:maxP});
- if(!r.name)return say('errName','err');
+ if(!isFam()&&!r.name)return say('errName','err');
  if(!r.code)return say('errCode','err');
  const c=conflict(r.from,r.to);if(c)return say('takenOn','err',{d:fmt(c)});
  if(!API)return say('notConnected','err');
@@ -446,7 +479,7 @@ $('#f').addEventListener('submit',async e=>{
   ls.set('levanto-code',r.code);
   if(j.id){mine.push({id:j.id,from:r.from,to:r.to});saveMine()}
   say('thanks','ok');
-  const code=r.code;$('#f').reset();$('#code').value=code;sel.a=sel.b=null;showNights();load();
+  const code=r.code;$('#f').reset();$('#code').value=code;famSel.clear();renderFam();sel.a=sel.b=null;showNights();load();
  }catch(err){say('sendFail','err')}
  finally{if(btn)btn.disabled=false}
 });
