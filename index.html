@@ -407,7 +407,8 @@ function applyData(j){
  if(unter)$('#untertitel').textContent=unter;
  setPhoto(tx.titelbild);
  {const f=String(tx.titelbild_fokus||'').trim();$('#photo').style.objectPosition=/^\d{1,3}% \d{1,3}%$/.test(f)?f:''}
- if(+tx.maxPersonen>0)maxP=+tx.maxPersonen;
+ maxP=+tx.maxPersonen>0?+tx.maxPersonen:12;
+ if(+j.maxPersonenGruppe>0)maxP=Math.min(maxP,+j.maxPersonenGruppe);
  fillCounts();
  if(+tx.minNaechte>0)minN=+tx.minNaechte;
  const rl=Array.isArray(j.regeln)?j.regeln:[];
